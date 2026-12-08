@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}SONDR — Sign Up{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card sondr-card p-4">
+      <div class="card-body">
+        <div class="text-center mb-4">
+          <h2 class="font-weight-bold mb-1">Join SONDR</h2>
+          <p class="text-muted small">Create an account to dig deeper than the mainstream</p>
+        </div>
+
+        <form method="POST">
+          <div class="form-group">
+            <label for="email" class="small text-muted">Email Address</label>
+            <input
+              type="email"
+              class="form-control form-control-dark"
+              id="email"
+              name="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="first_Name" class="small text-muted">First Name</label>
+            <input
+              type="text"
+              class="form-control form-control-dark"
+              id="first_Name"
+              name="first_Name"
+              placeholder="Enter first name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password1" class="small text-muted">Password</label>
+            <input
+              type="password"
+              class="form-control form-control-dark"
+              id="password1"
+              name="password1"
+              placeholder="At least 7 characters"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password2" class="small text-muted">Confirm Password</label>
+            <input
+              type="password"
+              class="form-control form-control-dark"
+              id="password2"
+              name="password2"
+              placeholder="Confirm password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-sondr btn-block mt-4 py-2">
+            Create Account
+          </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top border-secondary">
+          <small class="text-muted">
+            Already have an account?
+            <a href="/login" style="color: #a855f7; font-weight: 600;">Login</a>
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}SONDR — Discover Underground Music{% endblock %}
+
+{% block content %}
+<div class="text-center my-5">
+  <h1 class="display-4 font-weight-bold">Dig Deeper Than The Mainstream.</h1>
+  <p class="text-muted lead">Type a mainstream artist you love to uncover underground talent with the same DNA—or filter straight by genre.</p>
+
+  <!-- Mainstream Artist & Multi-Genre Search Form -->
+  <form method="GET" action="/" id="sondrSearchForm" class="row justify-content-center mt-4">
+    <div class="col-md-9">
+      <div class="input-group input-group-lg">
+        <!-- Multi-Select Genre Dropdown -->
+        <div class="input-group-prepend">
+          <button
+            class="btn form-control-dark dropdown-toggle px-3"
+            type="button"
+            id="genreDropdownBtn"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"
+            style="border-right: 1px solid #2e2e3a; min-width: 175px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+          >
+            {% if selected_genres|length == 0 %}
+              All Genres
+            {% elif selected_genres|length <= 2 %}
+              {{ selected_genres | join(', ') }}
+            {% else %}
+              {{ selected_genres|length }} Genres Selected
+            {% endif %}
+          </button>
+
+          <div class="dropdown-menu sondr-dropdown-menu p-2" id="genreDropdownMenu" aria-labelledby="genreDropdownBtn" style="min-width: 210px;">
+            {% for g in genres if g != 'All' %}
+              <label
+                class="dropdown-item genre-option-btn d-flex align-items-center mb-1 rounded {% if g in selected_genres %}active{% endif %}"
+                style="cursor: pointer;"
+              >
+                <input
+                  type="checkbox"
+                  name="genre"
+                  value="{{ g }}"
+                  class="mr-2 genre-checkbox"
+                  {% if g in selected_genres %}checked{% endif %}
+                />
+                <span>{{ g }}</span>
+              </label>
+            {% endfor %}
+            <div class="dropdown-divider border-secondary"></div>
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-muted btn-block text-left px-2 py-1"
+              id="clearGenresBtn"
+            >
+              Clear genres
+            </button>
+          </div>
+        </div>
+
+        <input
+          type="text"
+          name="q"
+          class="form-control form-control-dark"
+          placeholder="Optional: Enter a mainstream artist (e.g., 'Playboi Carti', 'Frank Ocean')..."
+          value="{{ search_query }}"
+        />
+
+        <div class="input-group-append">
+          <button class="btn btn-sondr px-4" type="submit">
+            <i class="fa fa-search mr-1"></i> Find Sound
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Genre Filter Pills (Toggleable multi-select) -->
+  <div class="mt-4">
+    <a
+      href="{{ url_for('views.home', q=search_query) }}"
+      class="genre-pill {% if not selected_genres %}active{% endif %}"
+    >
+      All
+    </a>
+    {% for g in genres if g != 'All' %}
+      {% set toggled_genres = selected_genres | reject('equalto', g) | list if g in selected_genres else selected_genres + [g] %}
+      <a
+        href="{{ url_for('views.home', genre=toggled_genres, q=search_query) }}"
+        class="genre-pill {% if g in selected_genres %}active{% endif %}"
+      >
+        {{ g }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Active Filter Status & Reset -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">
+    {% if search_query %}
+      Underground matches for <span style="color: #a855f7;">"{{ search_query }}"</span>
+    {% else %}
+      Featured Underground Artists
+    {% endif %}
+    {% if selected_genres %}
+      <small class="text-muted">in {{ selected_genres | join(', ') }}</small>
+    {% endif %}
+  </h5>
+
+  {% if search_query or selected_genres %}
+    <a href="/" class="text-muted small"><i class="fa fa-times"></i> Clear Filters</a>
+  {% endif %}
+</div>
+
+<!-- Results Grid -->
+{% if artists %}
+  <div class="row">
+    {% for artist in artists %}
+      <div class="col-md-4 mb-4">
+        <div class="card sondr-card h-100 p-3">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h4 class="card-title font-weight-bold mb-0">{{ artist.name }}</h4>
+              <span class="badge badge-genre px-2 py-1">{{ artist.genre }}</span>
+            </div>
+
+            <p class="small text-muted mb-3">
+              <i class="fa fa-exchange mr-1" style="color: #a855f7;"></i>
+              For fans of: <strong class="text-light">{{ artist.similar_to }}</strong>
+            </p>
+
+            <p class="card-text text-light small flex-grow-1">{{ artist.bio }}</p>
+
+            <div class="border-top border-secondary pt-3 mt-3 d-flex justify-content-between align-items-center">
+              <div class="small">
+                <span class="text-muted d-block">Essential Track</span>
+                <span class="font-weight-bold text-white"><i class="fa fa-music mr-1 text-muted"></i> {{ artist.top_track }}</span>
+              </div>
+              <a href="{{ artist.spotify_url }}" target="_blank" class="btn btn-sm btn-sondr">
+                Listen <i class="fa fa-external-link ml-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5 sondr-card">
+    <h4>No underground matches found</h4>
+    <p class="text-muted">We couldn't find an underground match for that search yet. Know someone who fits?</p>
+    <button class="btn btn-sondr" data-toggle="modal" data-target="#submitArtistModal">
+      + Submit an Artist to SONDR
+    </button>
+  </div>
+{% endif %}
+
+<!-- Submit Underground Artist Modal -->
+<div class="modal fade" id="submitArtistModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content sondr-card text-light">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title font-weight-bold">Put an Underground Artist On</h5>
+        <button type="button" class="close text-light" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <form method="POST" action="/submit">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Underground Artist Name *</label>
+            <input type="text" name="name" class="form-control form-control-dark" placeholder="e.g., Che, OsamaSon" required />
+          </div>
+          <div class="form-group">
+            <label>Genre *</label>
+            <select name="genre" class="form-control form-control-dark" required>
+              {% for g in genres if g != 'All' %}
+                <option value="{{ g }}">{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Similar Mainstream Artists * (comma-separated)</label>
+            <input type="text" name="similar_to" class="form-control form-control-dark" placeholder="e.g., Playboi Carti, Frank Ocean" required />
+          </div>
+          <div class="form-group">
+            <label>Essential Track</label>
+            <input type="text" name="top_track" class="form-control form-control-dark" placeholder="e.g., Miley Cyrus" />
+          </div>
+          <div class="form-group">
+            <label>Short Vibe / Bio</label>
+            <textarea name="bio" class="form-control form-control-dark" rows="2" placeholder="Describe their sound..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Streaming Link (Optional)</label>
+            <input type="url" name="spotify_url" class="form-control form-control-dark" placeholder="https://open.spotify.com/..." />
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sondr">Add to SONDR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dropdownMenu = document.getElementById('genreDropdownMenu');
+  const dropdownBtn = document.getElementById('genreDropdownBtn');
+  const checkboxes = document.querySelectorAll('.genre-checkbox');
+  const clearBtn = document.getElementById('clearGenresBtn');
+
+  // Keep dropdown open while checking/unchecking multiple genres
+  dropdownMenu.addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+
+  function updateGenreLabel() {
+    const checked = Array.from(checkboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.value);
+
+    checkboxes.forEach((cb) => {
+      cb.closest('label').classList.toggle('active', cb.checked);
+    });
+
+    if (checked.length === 0) {
+      dropdownBtn.textContent = 'All Genres';
+    } else if (checked.length <= 2) {
+      dropdownBtn.textContent = checked.join(', ');
+    } else {
+      dropdownBtn.textContent = `${checked.length} Genres Selected`;
+    }
+  }
+
+  checkboxes.forEach((cb) => cb.addEventListener('change', updateGenreLabel));
+
+  clearBtn.addEventListener('click', function () {
+    checkboxes.forEach((cb) => (cb.checked = false));
+    updateGenreLabel();
+  });
+</script>
+{% endblock %}
